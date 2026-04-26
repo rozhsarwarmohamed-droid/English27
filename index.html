@@ -1,0 +1,2057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Unit 8.4 – A Happy, Healthy Week</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@400;600;700;800&display=swap');
+
+  /* ── TOKENS ── */
+  :root {
+    --nav-w: 88px;
+    --bg: #f0f7ff;
+    --surface: #ffffff;
+    --pink: #e8336d;
+    --pink-light: #fde8ef;
+    --blue: #1a7fc1;
+    --blue-light: #dceefb;
+    --teal: #00a896;
+    --teal-light: #d4f4f1;
+    --amber: #f4a534;
+    --amber-light: #fef3e2;
+    --purple: #7c4dff;
+    --purple-light: #ede7ff;
+    --green: #2dba6e;
+    --green-light: #d6f5e6;
+    --red: #e53935;
+    --red-light: #fde8e8;
+    --text: #1a2340;
+    --muted: #6b7a9a;
+    --radius: 18px;
+    --shadow: 0 4px 20px rgba(26,35,64,.10);
+    --shadow-lg: 0 8px 32px rgba(26,35,64,.16);
+    --font-body: 'Nunito', sans-serif;
+    --font-head: 'Baloo 2', cursive;
+  }
+
+  /* ── RESET ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  /*
+   * ── SMARTBOARD SCROLL FIX ──────────────────────────────────────────────
+   * Problem: Android smartboard browsers (Chrome/WebView) clip the bottom
+   * of the page behind the system navigation bar. The classic 100vh is
+   * calculated WITHOUT subtracting the nav bar, so buttons at the bottom
+   * are permanently hidden and un-scrollable.
+   *
+   * Solution architecture:
+   *  1. html + body use height:100% (trusts the browser's own frame size)
+   *     with a dvh OVERRIDE where supported — avoids the silent vh fallback.
+   *  2. body is overflow:hidden so only #main scrolls (no double-scroll).
+   *  3. #main uses overflow-y:scroll (not auto — 'scroll' forces the
+   *     scroll layer ON always, which Android WebView requires).
+   *  4. -webkit-overflow-scrolling:touch enables momentum + correct
+   *     hit-testing on older Android WebView.
+   *  5. padding-bottom on #main is set to a LARGE fixed value PLUS
+   *     env(safe-area-inset-bottom) which accounts for the Android nav bar
+   *     notch/gesture area dynamically.
+   * ──────────────────────────────────────────────────────────────────────
+   */
+  html {
+    font-size: 16px;
+    height: 100%;
+    /* Override with dvh where the browser supports it correctly */
+    height: 100dvh;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    /* Step 1: % height, inherits from html which is 100dvh */
+    height: 100%;
+    /* Step 2: prevent body itself from scrolling */
+    overflow: hidden;
+    /* Step 3: safe-area for notched/gesture-nav Android devices */
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* ══════════════════════════════
+     LEFT NAV SIDEBAR
+  ══════════════════════════════ */
+  #sidebar {
+    width: var(--nav-w);
+    min-width: var(--nav-w);
+    /* Inherit full height from body, NOT dvh directly */
+    height: 100%;
+    background: var(--blue);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 0 20px;
+    gap: 6px;
+    z-index: 100;
+    box-shadow: 4px 0 20px rgba(26,35,64,.18);
+    /* Sidebar also needs its own scroll in case of very small screens */
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    font-family: var(--font-head);
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    padding: 8px 6px 12px;
+    line-height: 1.25;
+    border-bottom: 2px solid rgba(255,255,255,.2);
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  .nav-btn {
+    width: 68px;
+    min-height: 68px;
+    border-radius: 16px;
+    border: none;
+    background: rgba(255,255,255,.12);
+    color: rgba(255,255,255,.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: background .2s, transform .15s, color .2s;
+    padding: 8px 4px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-btn:hover { background: rgba(255,255,255,.22); color: #fff; }
+  .nav-btn.active {
+    background: #fff;
+    color: var(--blue);
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+    transform: scale(1.04);
+  }
+  .nav-icon { font-size: 26px; line-height: 1; }
+  .nav-label { font-size: 9.5px; font-weight: 700; text-align: center; line-height: 1.2; }
+
+  .nav-divider {
+    width: 48px;
+    height: 1px;
+    background: rgba(255,255,255,.18);
+    margin: 4px 0;
+  }
+
+  /* ══════════════════════════════
+     MAIN CONTENT AREA — SMARTBOARD SCROLL FIX
+  ══════════════════════════════ */
+  #main {
+    flex: 1;
+    min-height: 0;
+    height: 100%;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scroll-behavior: smooth;
+    padding: 28px 28px 0 28px;
+    padding-bottom: calc(200px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* ══════════════════════════════
+     SECTION PAGES
+  ══════════════════════════════ */
+  .section-page {
+    display: none;
+    animation: fadeIn .35s ease;
+  }
+  .section-page.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Page Header ── */
+  .page-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .page-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .page-header h1 {
+    font-family: var(--font-head);
+    font-size: clamp(20px, 3vw, 30px);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+  .page-header p {
+    font-size: 15px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ══════════════════════════════
+     SECTION 0 – WELCOME
+  ══════════════════════════════ */
+  .welcome-hero {
+    background: linear-gradient(135deg, var(--blue) 0%, #0d5fa0 100%);
+    border-radius: 24px;
+    padding: 40px 36px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-hero::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 180px; height: 180px;
+    background: rgba(255,255,255,.08);
+    border-radius: 50%;
+  }
+  .welcome-emoji { font-size: 64px; margin-bottom: 16px; }
+  .welcome-hero h1 {
+    font-family: var(--font-head);
+    font-size: clamp(24px, 4vw, 40px);
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .welcome-hero p { font-size: 17px; opacity: .9; max-width: 480px; margin: 0 auto 24px; }
+
+  .unit-tag {
+    display: inline-block;
+    background: rgba(255,255,255,.2);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .5px;
+    margin-bottom: 20px;
+  }
+
+  .start-btn {
+    background: #fff;
+    color: var(--blue);
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,.15);
+    transition: transform .15s, box-shadow .15s;
+    touch-action: manipulation;
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.2); }
+
+  .lesson-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+  }
+  .lesson-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    border: 2px solid transparent;
+    touch-action: manipulation;
+  }
+  .lesson-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .lesson-card .lc-icon { font-size: 32px; }
+  .lesson-card .lc-title { font-family: var(--font-head); font-size: 15px; font-weight: 700; }
+  .lesson-card .lc-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* ══════════════════════════════
+     SECTION 1 – LANGUAGE DETECTIVE
+  ══════════════════════════════ */
+  .detective-intro {
+    background: linear-gradient(135deg, #7c4dff 0%, #5e35b1 100%);
+    border-radius: 20px;
+    padding: 20px 24px;
+    color: #fff;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .detective-intro .di-icon { font-size: 48px; flex-shrink: 0; }
+  .detective-intro p { font-size: 16px; line-height: 1.6; }
+  .detective-intro strong { font-weight: 800; }
+
+  .contraction-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .contraction-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .contraction-card.solved { border-color: var(--green); background: var(--green-light); }
+
+  .cc-full {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 8px;
+  }
+  .cc-example {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .cc-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .cc-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cc-option {
+    padding: 10px 18px;
+    border-radius: 30px;
+    border: 2px solid #dde3f0;
+    background: var(--bg);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cc-option:hover { border-color: var(--purple); background: var(--purple-light); }
+  .cc-option.selected-correct {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .cc-option.selected-wrong {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+    animation: shake .3s;
+  }
+  .cc-option.disabled { pointer-events: none; opacity: .5; }
+  .cc-option.disabled.selected-correct { opacity: 1; }
+
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+
+  .cc-feedback {
+    margin-top: 10px;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 20px;
+  }
+  .cc-feedback.correct { color: var(--green); }
+  .cc-feedback.wrong { color: var(--red); }
+
+  /* Score Banner */
+  .score-banner {
+    background: var(--purple-light);
+    border-radius: 16px;
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    border: 2px solid var(--purple);
+  }
+  .score-banner .sb-label { font-size: 15px; font-weight: 700; color: var(--purple); }
+  .score-banner .sb-score {
+    font-family: var(--font-head);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--purple);
+  }
+
+  /* ══════════════════════════════
+     SECTION 2 – MIND MAP SORT
+  ══════════════════════════════ */
+  .mindmap-intro {
+    background: linear-gradient(135deg, var(--teal) 0%, #007a6e 100%);
+    border-radius: 20px;
+    padding: 20px 24px;
+    color: #fff;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .mindmap-intro .mi-icon { font-size: 48px; flex-shrink: 0; }
+
+  .word-bank {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .wb-title {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+  }
+  .wb-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-height: 50px;
+  }
+
+  .drag-chip {
+    padding: 12px 18px;
+    border-radius: 30px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: grab;
+    user-select: none;
+    border: 2px solid transparent;
+    transition: transform .15s, box-shadow .15s, opacity .2s;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    white-space: nowrap;
+  }
+  .drag-chip:active { cursor: grabbing; transform: scale(1.06); box-shadow: var(--shadow-lg); }
+  .drag-chip.dragging { opacity: .4; }
+  .drag-chip.placed { display: none; }
+
+  .chip-ex   { background: #fff0db; border-color: var(--amber); color: #7a4a00; }
+  .chip-food { background: var(--green-light); border-color: var(--green); color: #0e5a2d; }
+  .chip-kind { background: var(--blue-light); border-color: var(--blue); color: #0a3a60; }
+
+  .sort-areas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+
+  .sort-box {
+    border-radius: 18px;
+    padding: 18px;
+    min-height: 180px;
+    border: 3px dashed rgba(0,0,0,.12);
+    transition: border-color .2s, background .2s;
+    position: relative;
+  }
+  .sort-box.drag-over { border-style: solid; transform: scale(1.01); }
+  .sort-box.exercise-box { background: #fff8ee; border-color: #f0c070; }
+  .sort-box.food-box     { background: #edfbf4; border-color: #7adba8; }
+  .sort-box.kind-box     { background: #eaf4fd; border-color: #7ac4f0; }
+  .sort-box.drag-over.exercise-box { border-color: var(--amber); background: var(--amber-light); }
+  .sort-box.drag-over.food-box     { border-color: var(--green); background: var(--green-light); }
+  .sort-box.drag-over.kind-box     { border-color: var(--blue); background: var(--blue-light); }
+
+  .sb-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid rgba(0,0,0,.08);
+  }
+  .sb-head .sh-icon { font-size: 24px; }
+  .sb-head .sh-title { font-family: var(--font-head); font-size: 17px; font-weight: 800; }
+
+  .sb-dropped {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 60px;
+  }
+
+  .dropped-chip {
+    padding: 10px 14px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .dropped-chip .dc-remove {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0,0,0,.12);
+    font-size: 14px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    color: inherit;
+    flex-shrink: 0;
+    touch-action: manipulation;
+  }
+  .dropped-chip.correct-chip { background: var(--green-light); border: 1.5px solid var(--green); }
+  .dropped-chip.wrong-chip   { background: var(--red-light);   border: 1.5px solid var(--red); }
+
+  .check-sort-btn {
+    display: block;
+    margin: 0 auto 0;
+    padding: 16px 44px;
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    background: var(--teal);
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,168,150,.3);
+    transition: transform .15s, box-shadow .15s;
+    touch-action: manipulation;
+  }
+  .check-sort-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,168,150,.4); }
+  .check-sort-btn:disabled { opacity: .5; cursor: default; transform: none; }
+
+  .sort-result {
+    margin-top: 16px;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    text-align: center;
+    display: none;
+  }
+  .sort-result.show { display: block; }
+  .sort-result.all-correct { background: var(--green-light); color: var(--green); }
+  .sort-result.has-errors  { background: var(--red-light);   color: var(--red); }
+
+  /* ══════════════════════════════
+     SECTION 3 – GRAMMAR RULE
+  ══════════════════════════════ */
+  .grammar-hero {
+    background: linear-gradient(135deg, var(--amber) 0%, #e07a20 100%);
+    border-radius: 24px;
+    padding: 30px 28px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-lg);
+  }
+  .grammar-hero .gh-icon { font-size: 56px; margin-bottom: 14px; }
+  .grammar-hero h2 {
+    font-family: var(--font-head);
+    font-size: clamp(20px, 3.5vw, 32px);
+    font-weight: 900;
+    margin-bottom: 10px;
+  }
+  .grammar-hero p { font-size: 16px; opacity: .92; }
+
+  .rule-box {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: var(--shadow);
+    border-left: 6px solid var(--amber);
+    margin-bottom: 24px;
+  }
+  .rule-box h3 {
+    font-family: var(--font-head);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--amber);
+    margin-bottom: 12px;
+  }
+  .rule-highlight {
+    background: var(--amber-light);
+    border: 2px solid var(--amber);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #7a4a00;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .day-card {
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    touch-action: manipulation;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+  .day-card .dc-day { font-size: 24px; margin-bottom: 6px; }
+  .day-card.tapped::after {
+    content: '✓';
+    position: absolute;
+    top: 4px; right: 8px;
+    font-size: 16px;
+    color: var(--green);
+  }
+
+  .capital-quiz {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .cq-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .cq-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid #dde3f0;
+    margin-bottom: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    transition: border-color .2s;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .cq-item:hover { border-color: var(--amber); }
+  .cq-item.correct-answer { border-color: var(--green); background: var(--green-light); color: var(--green); }
+  .cq-item.wrong-answer   { border-color: var(--red);   background: var(--red-light);   color: var(--red);   animation: shake .3s; }
+  .cq-item span { font-size: 22px; }
+
+  /* ══════════════════════════════
+     SECTION 4 – WRITING PROMISES
+  ══════════════════════════════ */
+  .writing-intro {
+    background: linear-gradient(135deg, var(--pink) 0%, #b5175a 100%);
+    border-radius: 20px;
+    padding: 20px 24px;
+    color: #fff;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .writing-intro .wi-icon { font-size: 48px; flex-shrink: 0; }
+
+  .promise-builder {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .pb-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .sentence-builder {
+    background: var(--bg);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 16px;
+    border: 2px solid #dde3f0;
+    transition: border-color .2s;
+  }
+  .sentence-builder:focus-within { border-color: var(--pink); }
+
+  .sb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .sb-static {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .sb-select {
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 2px solid #dde3f0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 700;
+    background: #fff;
+    color: var(--text);
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b7a9a' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 36px;
+    min-width: 100px;
+    transition: border-color .2s;
+    touch-action: manipulation;
+  }
+  .sb-select:focus { outline: none; border-color: var(--pink); }
+
+  .sb-preview {
+    background: var(--pink-light);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--pink);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    line-height: 1.5;
+    border: 2px solid transparent;
+    transition: border-color .2s;
+  }
+  .sb-preview.filled { border-color: var(--pink); }
+  .sb-preview em { color: var(--muted); font-style: italic; font-weight: 400; }
+
+  .promise-list {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 22px;
+  }
+  .pl-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .promise-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 2px solid #dde3f0;
+    margin-bottom: 10px;
+    transition: border-color .2s, background .2s;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .promise-item:hover { border-color: var(--pink); }
+  .promise-item.ticked { border-color: var(--green); background: var(--green-light); }
+
+  .promise-checkbox {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    border: 2.5px solid #c0c8da;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all .2s;
+    background: #fff;
+  }
+  .promise-item.ticked .promise-checkbox {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .promise-text {
+    font-size: 16px;
+    font-weight: 700;
+    flex: 1;
+    line-height: 1.5;
+  }
+  .promise-text .short-form {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  .add-promise-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 14px;
+    border: 2.5px dashed var(--pink);
+    background: var(--pink-light);
+    color: var(--pink);
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+    touch-action: manipulation;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .add-promise-btn:hover { background: #fbd0de; transform: translateY(-1px); }
+  .add-promise-btn:disabled { opacity: .4; cursor: default; transform: none; }
+
+  .promise-count-badge {
+    background: var(--pink);
+    color: #fff;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .writing-tips {
+    background: var(--blue-light);
+    border-radius: 18px;
+    padding: 20px 22px;
+    border: 2px solid var(--blue);
+    margin-bottom: 24px;
+  }
+  .wt-title {
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .wt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    color: #0a3a60;
+  }
+  .wt-item::before { content: '✔'; color: var(--blue); font-weight: 800; flex-shrink: 0; margin-top: 1px; }
+
+  /* ══════════════════════════════
+     SECTION 5 – REVIEW
+  ══════════════════════════════ */
+  .review-hero {
+    background: linear-gradient(135deg, var(--green) 0%, #1a8a4e 100%);
+    border-radius: 24px;
+    padding: 36px 28px;
+    color: #fff;
+    text-align: center;
+    margin-bottom: 28px;
+    box-shadow: var(--shadow-lg);
+  }
+  .review-hero .rh-icon { font-size: 72px; margin-bottom: 12px; }
+  .review-hero h2 { font-family: var(--font-head); font-size: clamp(22px, 4vw, 36px); font-weight: 900; margin-bottom: 10px; }
+  .review-hero p { font-size: 16px; opacity: .92; }
+
+  .review-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .review-card {
+    background: var(--surface);
+    border-radius: 18px;
+    padding: 22px 18px;
+    box-shadow: var(--shadow);
+    text-align: center;
+  }
+  .rc-icon { font-size: 36px; margin-bottom: 10px; }
+  .rc-title { font-family: var(--font-head); font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+  .rc-status { font-size: 14px; font-weight: 700; }
+  .status-done   { color: var(--green); }
+  .status-pending { color: var(--amber); }
+
+  .self-check-box {
+    background: var(--surface);
+    border-radius: 20px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    margin-bottom: 24px;
+  }
+  .sc-title {
+    font-family: var(--font-head);
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--green);
+  }
+  .sc-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    border: 2px solid #dde3f0;
+    margin-bottom: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+    touch-action: manipulation;
+  }
+  .sc-item:hover { border-color: var(--green); }
+  .sc-item.checked { border-color: var(--green); background: var(--green-light); }
+  .sc-check {
+    width: 30px; height: 30px;
+    border-radius: 8px;
+    border: 2.5px solid #c0c8da;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    background: #fff;
+    transition: all .2s;
+    flex-shrink: 0;
+  }
+  .sc-item.checked .sc-check { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* ── Global Utility ── */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 30px;
+    border-radius: 50px;
+    border: none;
+    font-family: var(--font-head);
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    touch-action: manipulation;
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-pink   { background: var(--pink);   color: #fff; box-shadow: 0 4px 16px rgba(232,51,109,.3); }
+  .btn-blue   { background: var(--blue);   color: #fff; box-shadow: 0 4px 16px rgba(26,127,193,.3); }
+  .btn-purple { background: var(--purple); color: #fff; box-shadow: 0 4px 16px rgba(124,77,255,.3); }
+
+  .divider { height: 1px; background: #dde3f0; margin: 24px 0; border: none; }
+
+  /* ── Progress dots in nav ── */
+  .nav-progress {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.3);
+    margin-top: 3px;
+    transition: background .3s;
+  }
+  .nav-progress.done { background: #7dffc0; }
+
+  /* ── Toast notification ── */
+  #toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--text);
+    color: #fff;
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    z-index: 9999;
+    transition: transform .3s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    :root { --nav-w: 64px; }
+    #main { padding: 16px 14px 140px; }
+    .nav-btn { width: 52px; min-height: 52px; border-radius: 12px; }
+    .nav-icon { font-size: 20px; }
+    .nav-label { font-size: 8px; }
+    .sidebar-logo { font-size: 10px; padding: 6px 4px 10px; }
+    .sort-areas { grid-template-columns: 1fr; }
+    .contraction-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ SIDEBAR NAV ═══════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">Unit<br>8.4</div>
+
+  <button class="nav-btn active" data-section="0" aria-label="Home">
+    <span class="nav-icon">🏠</span>
+    <span class="nav-label">Home</span>
+    <div class="nav-progress" id="prog-0"></div>
+  </button>
+
+  <div class="nav-divider"></div>
+
+  <button class="nav-btn" data-section="1" aria-label="Language Detective">
+    <span class="nav-icon">🔍</span>
+    <span class="nav-label">Detective</span>
+    <div class="nav-progress" id="prog-1"></div>
+  </button>
+
+  <button class="nav-btn" data-section="2" aria-label="Mind Map Sort">
+    <span class="nav-icon">🧠</span>
+    <span class="nav-label">Mind Map</span>
+    <div class="nav-progress" id="prog-2"></div>
+  </button>
+
+  <button class="nav-btn" data-section="3" aria-label="Grammar Rule">
+    <span class="nav-icon">📅</span>
+    <span class="nav-label">Grammar</span>
+    <div class="nav-progress" id="prog-3"></div>
+  </button>
+
+  <button class="nav-btn" data-section="4" aria-label="Writing Promises">
+    <span class="nav-icon">✍️</span>
+    <span class="nav-label">Writing</span>
+    <div class="nav-progress" id="prog-4"></div>
+  </button>
+
+  <div class="nav-divider"></div>
+
+  <button class="nav-btn" data-section="5" aria-label="Review">
+    <span class="nav-icon">⭐</span>
+    <span class="nav-label">Review</span>
+    <div class="nav-progress" id="prog-5"></div>
+  </button>
+</nav>
+
+<!-- ═══════════════════════════ MAIN CONTENT ═══════════════════════════ -->
+<main id="main">
+
+  <!-- ── SECTION 0: WELCOME ── -->
+  <section class="section-page active" id="section-0">
+    <div class="welcome-hero">
+      <div class="unit-tag">📖 Cambridge Global English · Grade 3 · Pages 134–135</div>
+      <div class="welcome-emoji">🌟</div>
+      <h1>A Happy, Healthy Week!</h1>
+      <p>Learn about contractions, brainstorm healthy ideas, and write your own promises!</p>
+      <button class="start-btn" id="startLessonBtn">Let's Start! 🚀</button>
+    </div>
+
+    <div class="lesson-grid">
+      <div class="lesson-card" data-goto="1" style="border-color:#ede7ff;">
+        <div class="lc-icon">🔍</div>
+        <div>
+          <div class="lc-title">Language Detective</div>
+          <div class="lc-desc">Learn contractions: she'll, he'll, I'll…</div>
+        </div>
+      </div>
+      <div class="lesson-card" data-goto="2" style="border-color:#d4f4f1;">
+        <div class="lc-icon">🧠</div>
+        <div>
+          <div class="lc-title">Mind Map Sort</div>
+          <div class="lc-desc">Sort activities into Exercise, Food & Kindness</div>
+        </div>
+      </div>
+      <div class="lesson-card" data-goto="3" style="border-color:#fef3e2;">
+        <div class="lc-icon">📅</div>
+        <div>
+          <div class="lc-title">Grammar Rule</div>
+          <div class="lc-desc">Days of the week with capital letters</div>
+        </div>
+      </div>
+      <div class="lesson-card" data-goto="4" style="border-color:#fde8ef;">
+        <div class="lc-icon">✍️</div>
+        <div>
+          <div class="lc-title">Writing Promises</div>
+          <div class="lc-desc">Build your 4 healthy week promises</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── SECTION 1: LANGUAGE DETECTIVE ── -->
+  <section class="section-page" id="section-1">
+    <div class="page-header">
+      <div class="page-badge" style="background:var(--purple-light);">🔍</div>
+      <div>
+        <h1 style="color:var(--purple);">Language Detective</h1>
+        <p>Choose the correct full form for each contraction!</p>
+      </div>
+    </div>
+
+    <div class="detective-intro">
+      <div class="di-icon">🕵️</div>
+      <p>A <strong>contraction</strong> joins two words together with an apostrophe <strong>'</strong>.<br>
+         Example: <strong>she will</strong> → <strong>she'll</strong>&nbsp; &nbsp; <strong>I will</strong> → <strong>I'll</strong></p>
+    </div>
+
+    <div class="score-banner">
+      <span class="sb-label">🏆 Your Score</span>
+      <span class="sb-score" id="detectiveScore">0 / 5</span>
+    </div>
+
+    <div class="contraction-grid" id="contractionGrid">
+      <!-- Cards injected by JS -->
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button class="btn-primary btn-purple" id="resetDetective">🔄 Try Again</button>
+    </div>
+  </section>
+
+  <!-- ── SECTION 2: MIND MAP SORT ── -->
+  <section class="section-page" id="section-2">
+    <div class="page-header">
+      <div class="page-badge" style="background:var(--teal-light);">🧠</div>
+      <div>
+        <h1 style="color:var(--teal);">Brainstorm Mind Map</h1>
+        <p>Drag each activity card into the correct category box!</p>
+      </div>
+    </div>
+
+    <div class="mindmap-intro">
+      <div class="mi-icon">💡</div>
+      <div>
+        <p><strong>Think about your happy, healthy week!</strong><br>
+        Drag or tap each card and drop it into the right box: Exercise 🏃, Healthy Food 🥦, or Kindness 💙.</p>
+      </div>
+    </div>
+
+    <div class="word-bank">
+      <div class="wb-title">🃏 Activity Cards — drag them below!</div>
+      <div class="wb-pool" id="wordPool"><!-- chips injected by JS --></div>
+    </div>
+
+    <div class="sort-areas">
+      <div class="sort-box exercise-box" data-category="exercise" id="box-exercise">
+        <div class="sb-head">
+          <span class="sh-icon">🏃</span>
+          <span class="sh-title" style="color:#7a4a00;">Exercise</span>
+        </div>
+        <div class="sb-dropped" id="drop-exercise"></div>
+      </div>
+      <div class="sort-box food-box" data-category="food" id="box-food">
+        <div class="sb-head">
+          <span class="sh-icon">🥦</span>
+          <span class="sh-title" style="color:#0e5a2d;">Healthy Food</span>
+        </div>
+        <div class="sb-dropped" id="drop-food"></div>
+      </div>
+      <div class="sort-box kind-box" data-category="kindness" id="box-kindness">
+        <div class="sb-head">
+          <span class="sh-icon">💙</span>
+          <span class="sh-title" style="color:#0a3a60;">Kindness</span>
+        </div>
+        <div class="sb-dropped" id="drop-kindness"></div>
+      </div>
+    </div>
+
+    <button class="check-sort-btn" id="checkSortBtn">Check My Sorting ✅</button>
+    <div class="sort-result" id="sortResult"></div>
+
+    <div style="text-align:center;margin-top:18px;">
+      <button class="btn-primary btn-blue" id="resetSort" style="margin:0 auto;">🔄 Reset Sort</button>
+    </div>
+  </section>
+
+  <!-- ── SECTION 3: GRAMMAR RULE ── -->
+  <section class="section-page" id="section-3">
+    <div class="page-header">
+      <div class="page-badge" style="background:var(--amber-light);">📅</div>
+      <div>
+        <h1 style="color:var(--amber);">Grammar Rule</h1>
+        <p>Days of the week always start with a CAPITAL letter!</p>
+      </div>
+    </div>
+
+    <div class="grammar-hero">
+      <div class="gh-icon">📖</div>
+      <h2>In English, all days of the<br>week begin with a Capital Letter!</h2>
+      <p>Tap each day to practise writing it correctly.</p>
+    </div>
+
+    <div class="rule-box">
+      <h3>⭐ The Rule</h3>
+      <div class="rule-highlight">
+        📌 Always write: <strong>Monday, Tuesday, Wednesday…</strong> — NOT monday, tuesday…
+      </div>
+      <p style="font-size:15px;color:var(--muted);line-height:1.7;">
+        This is the same for all proper nouns in English. The days of the week are special names, so we always use a capital (big) letter at the start.
+      </p>
+    </div>
+
+    <div class="days-grid" id="daysGrid">
+      <!-- Day cards injected by JS -->
+    </div>
+
+    <div class="capital-quiz">
+      <div class="cq-title">🎯 Quick Quiz — Which one is correct?</div>
+      <div id="capitalQuizContainer"><!-- injected by JS --></div>
+    </div>
+
+    <div style="text-align:center;">
+      <button class="btn-primary btn-pink" id="resetGrammar">🔄 New Quiz</button>
+    </div>
+  </section>
+
+  <!-- ── SECTION 4: WRITING PROMISES ── -->
+  <section class="section-page" id="section-4">
+    <div class="page-header">
+      <div class="page-badge" style="background:var(--pink-light);">✍️</div>
+      <div>
+        <h1 style="color:var(--pink);">Writing Promises</h1>
+        <p>Build 4 sentences for your happy, healthy week!</p>
+      </div>
+    </div>
+
+    <div class="writing-intro">
+      <div class="wi-icon">📝</div>
+      <div>
+        <p><strong>Make your promises!</strong> Choose a day and an activity, then add it to your list.<br>
+           Tick each promise when you've done it! 🎉</p>
+      </div>
+    </div>
+
+    <div class="writing-tips">
+      <div class="wt-title">💡 Remember to use:</div>
+      <div class="wt-item">Use <strong>"On [Day], I will [activity]."</strong> — the long form</div>
+      <div class="wt-item">Use <strong>"I'll [activity]!"</strong> — the short form (contraction)</div>
+      <div class="wt-item">Capital letter for the day of the week (Monday, Tuesday…)</div>
+      <div class="wt-item">A full stop at the end of each sentence .</div>
+    </div>
+
+    <div class="promise-builder">
+      <div class="pb-title">🏗️ Build Your Promise</div>
+
+      <div class="sentence-builder">
+        <div class="sb-row">
+          <span class="sb-static">On</span>
+          <select class="sb-select" id="daySelect">
+            <option value="">-- Day --</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+          </select>
+          <span class="sb-static">, I will</span>
+          <select class="sb-select" id="activitySelect">
+            <option value="">-- Activity --</option>
+            <optgroup label="🏃 Exercise">
+              <option>go to karate class</option>
+              <option>have a dance party with friends</option>
+              <option>ride my bike</option>
+              <option>go for a walk</option>
+              <option>do yoga</option>
+              <option>play football</option>
+              <option>go swimming</option>
+            </optgroup>
+            <optgroup label="🥦 Healthy Food">
+              <option>eat two vegetables every day</option>
+              <option>eat fruit for a snack</option>
+              <option>drink eight glasses of water</option>
+              <option>eat a healthy breakfast</option>
+            </optgroup>
+            <optgroup label="💙 Kindness">
+              <option>read books to my sister after dinner</option>
+              <option>help Grandpa build a wall</option>
+              <option>help my mum with the cooking</option>
+              <option>write a kind letter to a friend</option>
+              <option>tidy my room without being asked</option>
+            </optgroup>
+          </select>
+          <span class="sb-static">.</span>
+        </div>
+
+        <div class="sb-preview" id="sentencePreview">
+          <em>Your sentence will appear here…</em>
+        </div>
+      </div>
+
+      <button class="add-promise-btn" id="addPromiseBtn" disabled>➕ Add to My Promise List</button>
+    </div>
+
+    <div class="promise-list">
+      <div class="pl-title">
+        📋 My Promise List
+        <span class="promise-count-badge" id="promiseCountBadge">0 / 4</span>
+      </div>
+      <div id="promiseListContainer">
+        <p style="color:var(--muted);font-size:15px;text-align:center;padding:20px 0;" id="emptyPromiseMsg">
+          Your promises will appear here! Build at least 4. ☝️
+        </p>
+      </div>
+      <button class="add-promise-btn" id="clearPromisesBtn" style="display:none;background:var(--red-light);border-color:var(--red);color:var(--red);margin-top:12px;">
+        🗑️ Clear All Promises
+      </button>
+    </div>
+  </section>
+
+  <!-- ── SECTION 5: REVIEW ── -->
+  <section class="section-page" id="section-5">
+    <div class="page-header">
+      <div class="page-badge" style="background:var(--green-light);">⭐</div>
+      <div>
+        <h1 style="color:var(--green);">Lesson Review</h1>
+        <p>Great work! Check what you've learned today.</p>
+      </div>
+    </div>
+
+    <div class="review-hero">
+      <div class="rh-icon">🎉</div>
+      <h2>Amazing Work!</h2>
+      <p>You've completed Unit 8.4 — A Happy, Healthy Week! Tick everything you can do below.</p>
+    </div>
+
+    <div class="review-grid" id="reviewGrid">
+      <div class="review-card">
+        <div class="rc-icon">🔍</div>
+        <div class="rc-title">Language Detective</div>
+        <div class="rc-status" id="rev-detective">⏳ Not started</div>
+      </div>
+      <div class="review-card">
+        <div class="rc-icon">🧠</div>
+        <div class="rc-title">Mind Map Sort</div>
+        <div class="rc-status" id="rev-sort">⏳ Not started</div>
+      </div>
+      <div class="review-card">
+        <div class="rc-icon">📅</div>
+        <div class="rc-title">Grammar Rule</div>
+        <div class="rc-status" id="rev-grammar">⏳ Not started</div>
+      </div>
+      <div class="review-card">
+        <div class="rc-icon">✍️</div>
+        <div class="rc-title">Writing Promises</div>
+        <div class="rc-status" id="rev-writing">⏳ Not started</div>
+      </div>
+    </div>
+
+    <div class="self-check-box">
+      <div class="sc-title">📋 Writer's Checklist — tap each item when done!</div>
+      <div class="sc-item" data-check="0">
+        <div class="sc-check" id="scc-0"></div>
+        <span>I can use <strong>will</strong>, <strong>he'll</strong>, <strong>she'll</strong>, <strong>I'll</strong> correctly.</span>
+      </div>
+      <div class="sc-item" data-check="1">
+        <div class="sc-check" id="scc-1"></div>
+        <span>I wrote four promises about next week.</span>
+      </div>
+      <div class="sc-item" data-check="2">
+        <div class="sc-check" id="scc-2"></div>
+        <span>I used a capital letter for each day of the week.</span>
+      </div>
+      <div class="sc-item" data-check="3">
+        <div class="sc-check" id="scc-3"></div>
+        <span>I used <strong>"On [Day], I will…"</strong> and <strong>"I'll…"</strong> in my sentences.</span>
+      </div>
+      <div class="sc-item" data-check="4">
+        <div class="sc-check" id="scc-4"></div>
+        <span>I read my sentences aloud and checked for mistakes.</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:8px;">
+      <button class="btn-primary btn-blue" id="restartLesson">🔄 Restart Lesson</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- ── TOAST ── -->
+<div id="toast"></div>
+
+<!-- ═══════════════════════════ JAVASCRIPT ═══════════════════════════ -->
+<script>
+(function () {
+  'use strict';
+
+  // ── State ──
+  const lessonState = {
+    currentSection: 0,
+    detective: { score: 0, completed: [], totalCards: 5 },
+    sort: { placed: {}, checked: false, allCorrect: false },
+    grammar: { daysTapped: new Set(), quizAnswered: 0, quizTotal: 0 },
+    writing: { promises: [] },
+    review: { selfCheck: new Array(5).fill(false) },
+    sectionVisited: new Set([0])
+  };
+
+  // ── Data ──
+  const contractionData = [
+    {
+      contraction: "she'll",
+      correct: "she will",
+      options: ["she will", "she had", "she was"],
+      example: "She'll help her Grandpa build a wall on Saturday."
+    },
+    {
+      contraction: "he'll",
+      correct: "he will",
+      options: ["he was", "he will", "he did"],
+      example: "He'll eat two vegetables every day."
+    },
+    {
+      contraction: "they'll",
+      correct: "they will",
+      options: ["they have", "they will", "they were"],
+      example: "They'll play football on Wednesday."
+    },
+    {
+      contraction: "we'll",
+      correct: "we will",
+      options: ["we will", "we were", "we have"],
+      example: "We'll go for a walk after school."
+    },
+    {
+      contraction: "I'll",
+      correct: "I will",
+      options: ["I had", "I was", "I will"],
+      example: "I'll eat fruit for a snack every day!"
+    }
+  ];
+
+  const sortData = [
+    { id: 'c1', text: 'go to karate class',           category: 'exercise', chipClass: 'chip-ex' },
+    { id: 'c2', text: 'have a dance party',            category: 'exercise', chipClass: 'chip-ex' },
+    { id: 'c3', text: 'ride my bike',                  category: 'exercise', chipClass: 'chip-ex' },
+    { id: 'c4', text: 'eat two vegetables',            category: 'food',     chipClass: 'chip-food' },
+    { id: 'c5', text: 'eat fruit for snack',           category: 'food',     chipClass: 'chip-food' },
+    { id: 'c6', text: 'drink lots of water',           category: 'food',     chipClass: 'chip-food' },
+    { id: 'c7', text: 'read books to my sister',       category: 'kindness', chipClass: 'chip-kind' },
+    { id: 'c8', text: 'help Grandpa build a wall',     category: 'kindness', chipClass: 'chip-kind' },
+    { id: 'c9', text: 'tidy my room',                  category: 'kindness', chipClass: 'chip-kind' },
+  ];
+
+  const daysData = [
+    { day: 'Monday',    emoji: '🌙', color: '#7c4dff', light: '#ede7ff' },
+    { day: 'Tuesday',   emoji: '🔥', color: '#e8336d', light: '#fde8ef' },
+    { day: 'Wednesday', emoji: '💧', color: '#1a7fc1', light: '#dceefb' },
+    { day: 'Thursday',  emoji: '⚡', color: '#f4a534', light: '#fef3e2' },
+    { day: 'Friday',    emoji: '🎉', color: '#00a896', light: '#d4f4f1' },
+    { day: 'Saturday',  emoji: '☀️', color: '#2dba6e', light: '#d6f5e6' },
+    { day: 'Sunday',    emoji: '🌟', color: '#e8336d', light: '#fde8ef' }
+  ];
+
+  const capitalQuizData = [
+    { question: 'How do we write the first day of the week?', options: ['monday', 'Monday', 'MONDAY'], correct: 'Monday' },
+    { question: 'Which is correct?', options: ['On friday, I will swim.', 'On Friday, I will swim.', 'on Friday, I will swim.'], correct: 'On Friday, I will swim.' },
+    { question: 'Pick the correct sentence:', options: ['She will dance on saturday.', 'She will dance on Saturday.', 'she will dance on Saturday.'], correct: 'She will dance on Saturday.' },
+    { question: 'Which day is written correctly?', options: ['wednesday', 'WEDNESDAY', 'Wednesday'], correct: 'Wednesday' },
+    { question: 'Choose the right sentence:', options: ['I\'ll eat fruit on tuesday.', 'I\'ll eat fruit on Tuesday.', 'I\'ll eat Fruit on tuesday.'], correct: 'I\'ll eat fruit on Tuesday.' },
+  ];
+
+  let activeQuizIndex = 0;
+  let quizAnsweredIds = new Set();
+
+  // ─── Helpers ───────────────────────────────────────────
+  function showToast(msg, duration = 2200) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+
+  function navigate(idx) {
+    const sections = document.querySelectorAll('.section-page');
+    sections.forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + idx).classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.classList.toggle('active', +b.dataset.section === idx);
+    });
+
+    lessonState.currentSection = idx;
+    lessonState.sectionVisited.add(idx);
+    document.getElementById('main').scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (idx === 5) updateReviewPage();
+  }
+
+  // ─── Section 1: Language Detective ─────────────────────
+  function buildDetectiveCards() {
+    const grid = document.getElementById('contractionGrid');
+    grid.innerHTML = '';
+    lessonState.detective.completed = [];
+    lessonState.detective.score = 0;
+    updateDetectiveScore();
+    quizAnsweredIds.clear();
+
+    contractionData.forEach((item, idx) => {
+      const shuffled = [...item.options].sort(() => Math.random() - .5);
+      const card = document.createElement('div');
+      card.className = 'contraction-card';
+      card.id = 'cc-' + idx;
+
+      const optionsHTML = shuffled.map(opt => `
+        <button class="cc-option" data-idx="${idx}" data-opt="${opt}">${opt}</button>
+      `).join('');
+
+      card.innerHTML = `
+        <div class="cc-full">${item.contraction}</div>
+        <div class="cc-example">"${item.example}"</div>
+        <div class="cc-label">👇 What does <strong>${item.contraction}</strong> mean?</div>
+        <div class="cc-options">${optionsHTML}</div>
+        <div class="cc-feedback" id="ccf-${idx}"></div>
+      `;
+      grid.appendChild(card);
+    });
+
+    grid.querySelectorAll('.cc-option').forEach(btn => {
+      btn.addEventListener('click', handleOptionClick);
+    });
+  }
+
+  function handleOptionClick(e) {
+    const btn = e.currentTarget;
+    const idx = +btn.dataset.idx;
+    const opt = btn.dataset.opt;
+
+    if (quizAnsweredIds.has(idx)) return;
+
+    const item = contractionData[idx];
+    const card = document.getElementById('cc-' + idx);
+    const feedback = document.getElementById('ccf-' + idx);
+    const allOpts = card.querySelectorAll('.cc-option');
+
+    if (opt === item.correct) {
+      btn.classList.add('selected-correct');
+      allOpts.forEach(b => { if (b !== btn) b.classList.add('disabled'); });
+      feedback.textContent = '✅ Correct! ' + item.contraction + ' = ' + item.correct;
+      feedback.className = 'cc-feedback correct';
+      card.classList.add('solved');
+      quizAnsweredIds.add(idx);
+      lessonState.detective.score++;
+      updateDetectiveScore();
+      showToast('🎉 ' + item.contraction + ' = ' + item.correct + '!');
+      if (lessonState.detective.score === 5) {
+        lessonState.sectionVisited.add(1);
+        document.getElementById('prog-1').classList.add('done');
+        setTimeout(() => showToast('🏆 All 5 correct! Great detective work!', 3000), 600);
+      }
+    } else {
+      btn.classList.add('selected-wrong');
+      feedback.textContent = '❌ Try again! Look carefully at the contraction.';
+      feedback.className = 'cc-feedback wrong';
+      setTimeout(() => { btn.classList.remove('selected-wrong'); feedback.textContent = ''; }, 900);
+    }
+  }
+
+  function updateDetectiveScore() {
+    document.getElementById('detectiveScore').textContent =
+      lessonState.detective.score + ' / 5';
+  }
+
+  // ─── Section 2: Mind Map Sort ───────────────────────────
+  let dragItem = null;
+  let dragItemId = null;
+  let touchStartX = 0, touchStartY = 0;
+
+  function buildSortActivity() {
+    // reset state
+    lessonState.sort = { placed: {}, checked: false, allCorrect: false };
+    sortData.forEach(d => { lessonState.sort.placed[d.id] = null; });
+
+    const pool = document.getElementById('wordPool');
+    pool.innerHTML = '';
+    ['drop-exercise','drop-food','drop-kindness'].forEach(id => {
+      document.getElementById(id).innerHTML = '';
+    });
+    document.getElementById('sortResult').className = 'sort-result';
+    document.getElementById('sortResult').textContent = '';
+
+    sortData.forEach(item => {
+      const chip = createChip(item);
+      pool.appendChild(chip);
+    });
+
+    setupDropZones();
+  }
+
+  function createChip(item) {
+    const chip = document.createElement('div');
+    chip.className = 'drag-chip ' + item.chipClass;
+    chip.textContent = item.text;
+    chip.dataset.id = item.id;
+    chip.dataset.category = item.category;
+    chip.draggable = true;
+
+    // Mouse drag
+    chip.addEventListener('dragstart', e => {
+      dragItem = chip;
+      dragItemId = item.id;
+      setTimeout(() => chip.classList.add('dragging'), 0);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    chip.addEventListener('dragend', () => {
+      chip.classList.remove('dragging');
+      dragItem = null;
+    });
+
+    // Touch (tap-to-select then tap-to-place)
+    chip.addEventListener('touchstart', handleChipTouchStart, { passive: true });
+
+    return chip;
+  }
+
+  let selectedChipId = null;
+  let selectedChipEl = null;
+
+  function handleChipTouchStart(e) {
+    const chip = e.currentTarget;
+    if (selectedChipEl && selectedChipEl !== chip) {
+      selectedChipEl.style.outline = '';
+      selectedChipEl.style.transform = '';
+    }
+    if (selectedChipId === chip.dataset.id) {
+      // deselect
+      selectedChipId = null;
+      selectedChipEl = null;
+      chip.style.outline = '';
+      chip.style.transform = '';
+    } else {
+      selectedChipId = chip.dataset.id;
+      selectedChipEl = chip;
+      chip.style.outline = '3px solid var(--purple)';
+      chip.style.transform = 'scale(1.06)';
+      showToast('Now tap the correct box! 👆', 1500);
+    }
+  }
+
+  function setupDropZones() {
+    const boxes = document.querySelectorAll('.sort-box');
+    boxes.forEach(box => {
+      const cat = box.dataset.category;
+
+      // Drag & Drop
+      box.addEventListener('dragover', e => {
+        e.preventDefault();
+        box.classList.add('drag-over');
+      });
+      box.addEventListener('dragleave', () => box.classList.remove('drag-over'));
+      box.addEventListener('drop', e => {
+        e.preventDefault();
+        box.classList.remove('drag-over');
+        if (dragItem) {
+          placeChip(dragItem.dataset.id, cat, dragItem.dataset.category === cat);
+        }
+      });
+
+      // Touch tap to place
+      box.addEventListener('touchstart', () => {
+        if (selectedChipId) {
+          const chipData = sortData.find(d => d.id === selectedChipId);
+          if (chipData) {
+            if (selectedChipEl) {
+              selectedChipEl.style.outline = '';
+              selectedChipEl.style.transform = '';
+            }
+            placeChip(selectedChipId, cat, chipData.category === cat);
+            selectedChipId = null;
+            selectedChipEl = null;
+          }
+        }
+      }, { passive: true });
+    });
+  }
+
+  function placeChip(id, targetCat, isCorrect) {
+    // Remove from wherever it was
+    const item = sortData.find(d => d.id === id);
+    if (!item) return;
+    const prevCat = lessonState.sort.placed[id];
+    if (prevCat) {
+      const prevDrop = document.getElementById('drop-' + prevCat);
+      const existing = prevDrop ? prevDrop.querySelector('[data-id="' + id + '"]') : null;
+      if (existing) existing.remove();
+    }
+    // Also remove from pool
+    const poolChip = document.getElementById('wordPool').querySelector('[data-id="' + id + '"]');
+    if (poolChip) poolChip.classList.add('placed');
+
+    lessonState.sort.placed[id] = targetCat;
+
+    const dropArea = document.getElementById('drop-' + targetCat);
+    const dropped = document.createElement('div');
+    dropped.className = 'dropped-chip chip-' + (targetCat === 'exercise' ? 'ex' : targetCat === 'food' ? 'food' : 'kind');
+    dropped.dataset.id = id;
+    dropped.innerHTML = `
+      <span>${item.text}</span>
+      <button class="dc-remove" data-id="${id}">✕</button>
+    `;
+    dropped.querySelector('.dc-remove').addEventListener('click', () => returnChip(id, targetCat));
+    dropArea.appendChild(dropped);
+  }
+
+  function returnChip(id, fromCat) {
+    const dropArea = document.getElementById('drop-' + fromCat);
+    const el = dropArea ? dropArea.querySelector('[data-id="' + id + '"]') : null;
+    if (el) el.remove();
+    lessonState.sort.placed[id] = null;
+    const poolChip = document.getElementById('wordPool').querySelector('[data-id="' + id + '"]');
+    if (poolChip) poolChip.classList.remove('placed');
+    // Reset sort result
+    document.getElementById('sortResult').className = 'sort-result';
+    document.getElementById('sortResult').textContent = '';
+  }
+
+  function checkSort() {
+    let correct = 0, total = sortData.length;
+    sortData.forEach(item => {
+      const placed = lessonState.sort.placed[item.id];
+      const dropEl = placed ? document.getElementById('drop-' + placed) : null;
+      const el = dropEl ? dropEl.querySelector('[data-id="' + item.id + '"]') : null;
+      if (el) {
+        if (placed === item.category) {
+          el.classList.add('correct-chip');
+          el.classList.remove('wrong-chip');
+          correct++;
+        } else {
+          el.classList.add('wrong-chip');
+          el.classList.remove('correct-chip');
+        }
+      }
+    });
+
+    const res = document.getElementById('sortResult');
+    res.classList.add('show');
+    if (correct === total) {
+      res.className = 'sort-result show all-correct';
+      res.textContent = '🎉 Perfect! All ' + total + ' cards sorted correctly!';
+      lessonState.sort.allCorrect = true;
+      document.getElementById('prog-2').classList.add('done');
+    } else {
+      res.className = 'sort-result show has-errors';
+      res.textContent = '❌ ' + correct + ' out of ' + total + ' correct. Red cards are in the wrong box!';
+    }
+    lessonState.sort.checked = true;
+  }
+
+  // ─── Section 3: Grammar ────────────────────────────────
+  function buildDaysGrid() {
+    const grid = document.getElementById('daysGrid');
+    grid.innerHTML = '';
+    daysData.forEach(d => {
+      const card = document.createElement('div');
+      card.className = 'day-card';
+      card.style.cssText = `background:${d.light};border:2px solid ${d.color};`;
+      card.innerHTML = `<div class="dc-day">${d.emoji}</div><div style="color:${d.color}">${d.day}</div>`;
+      card.addEventListener('click', () => {
+        card.classList.toggle('tapped');
+        if (card.classList.contains('tapped')) {
+          lessonState.grammar.daysTapped.add(d.day);
+          showToast('📅 ' + d.day + ' — with a capital D!');
+        } else {
+          lessonState.grammar.daysTapped.delete(d.day);
+        }
+        if (lessonState.grammar.daysTapped.size >= 5) {
+          document.getElementById('prog-3').classList.add('done');
+        }
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function buildCapitalQuiz() {
+    const container = document.getElementById('capitalQuizContainer');
+    container.innerHTML = '';
+    activeQuizIndex = Math.floor(Math.random() * capitalQuizData.length);
+    const qData = capitalQuizData[activeQuizIndex];
+    const shuffled = [...qData.options].sort(() => Math.random() - .5);
+
+    const qDiv = document.createElement('div');
+    qDiv.innerHTML = `
+      <p style="font-size:17px;font-weight:700;margin-bottom:14px;">${qData.question}</p>
+    `;
+    shuffled.forEach(opt => {
+      const item = document.createElement('div');
+      item.className = 'cq-item';
+      item.innerHTML = `<span>${opt === qData.correct ? '✅' : '❌'}</span><span style="opacity:0;font-size:0;width:0;">${opt}</span>${opt}`;
+      // hide emoji initially
+      item.querySelector('span').style.display = 'none';
+      item.addEventListener('click', () => {
+        if (item.classList.contains('correct-answer') || item.classList.contains('wrong-answer')) return;
+        if (opt === qData.correct) {
+          item.classList.add('correct-answer');
+          item.querySelector('span').style.display = '';
+          showToast('🎉 Correct! ' + opt);
+          document.getElementById('prog-3').classList.add('done');
+        } else {
+          item.classList.add('wrong-answer');
+          item.querySelector('span').style.display = '';
+          showToast('❌ Not quite! Look for the capital letter.');
+          setTimeout(() => {
+            item.classList.remove('wrong-answer');
+            item.querySelector('span').style.display = 'none';
+          }, 900);
+        }
+      });
+      qDiv.appendChild(item);
+    });
+    container.appendChild(qDiv);
+  }
+
+  // ─── Section 4: Writing Promises ───────────────────────
+  function initWriting() {
+    const daySelect = document.getElementById('daySelect');
+    const actSelect = document.getElementById('activitySelect');
+    const preview = document.getElementById('sentencePreview');
+    const addBtn = document.getElementById('addPromiseBtn');
+
+    function updatePreview() {
+      const day = daySelect.value;
+      const act = actSelect.value;
+      if (day && act) {
+        const contraction = "I'll " + act + "!";
+        preview.innerHTML = `<strong>On ${day}, I will ${act}.</strong><br><span style="font-size:13px;color:var(--muted);margin-top:4px;display:block">Short form: "${contraction}"</span>`;
+        preview.classList.add('filled');
+        addBtn.disabled = false;
+      } else {
+        preview.innerHTML = '<em>Your sentence will appear here…</em>';
+        preview.classList.remove('filled');
+        addBtn.disabled = true;
+      }
+    }
+
+    daySelect.addEventListener('change', updatePreview);
+    actSelect.addEventListener('change', updatePreview);
+
+    addBtn.addEventListener('click', () => {
+      const day = daySelect.value;
+      const act = actSelect.value;
+      if (!day || !act) return;
+
+      // Check for duplicates
+      const dup = lessonState.writing.promises.find(p => p.day === day && p.activity === act);
+      if (dup) { showToast('⚠️ You already added this promise!'); return; }
+
+      lessonState.writing.promises.push({ day, activity: act, ticked: false });
+      renderPromiseList();
+      daySelect.value = '';
+      actSelect.value = '';
+      updatePreview();
+      showToast('✅ Promise added! Keep building your list!');
+
+      if (lessonState.writing.promises.length >= 4) {
+        document.getElementById('prog-4').classList.add('done');
+      }
+    });
+
+    document.getElementById('clearPromisesBtn').addEventListener('click', () => {
+      if (!confirm('Clear all your promises?')) return;
+      lessonState.writing.promises = [];
+      renderPromiseList();
+    });
+  }
+
+  function renderPromiseList() {
+    const container = document.getElementById('promiseListContainer');
+    const countBadge = document.getElementById('promiseCountBadge');
+    const emptyMsg = document.getElementById('emptyPromiseMsg');
+    const clearBtn = document.getElementById('clearPromisesBtn');
+    const promises = lessonState.writing.promises;
+
+    countBadge.textContent = promises.length + ' / 4' + (promises.length >= 4 ? ' ✅' : '');
+    clearBtn.style.display = promises.length > 0 ? 'flex' : 'none';
+
+    if (promises.length === 0) {
+      container.innerHTML = '';
+      container.appendChild(emptyMsg || (() => {
+        const p = document.createElement('p');
+        p.id = 'emptyPromiseMsg';
+        p.style.cssText = 'color:var(--muted);font-size:15px;text-align:center;padding:20px 0;';
+        p.textContent = 'Your promises will appear here! Build at least 4. ☝️';
+        return p;
+      })());
+      return;
+    }
+
+    container.innerHTML = '';
+    promises.forEach((p, idx) => {
+      const shortForm = "I'll " + p.activity + "!";
+      const item = document.createElement('div');
+      item.className = 'promise-item' + (p.ticked ? ' ticked' : '');
+      item.innerHTML = `
+        <div class="promise-checkbox">${p.ticked ? '✓' : ''}</div>
+        <div class="promise-text">
+          On ${p.day}, I will ${p.activity}.
+          <span class="short-form">Short form: "${shortForm}"</span>
+        </div>
+        <button style="background:none;border:none;font-size:18px;cursor:pointer;padding:4px;color:var(--red);touch-action:manipulation;" data-del="${idx}" title="Remove">🗑️</button>
+      `;
+      item.addEventListener('click', e => {
+        if (e.target.closest('[data-del]')) {
+          const di = +e.target.closest('[data-del]').dataset.del;
+          lessonState.writing.promises.splice(di, 1);
+          renderPromiseList();
+          return;
+        }
+        p.ticked = !p.ticked;
+        item.classList.toggle('ticked', p.ticked);
+        item.querySelector('.promise-checkbox').textContent = p.ticked ? '✓' : '';
+        if (p.ticked) showToast('🌟 Promise kept! Well done!');
+      });
+      container.appendChild(item);
+    });
+  }
+
+  // ─── Section 5: Review ─────────────────────────────────
+  function updateReviewPage() {
+    const det = lessonState.detective.score;
+    document.getElementById('rev-detective').innerHTML =
+      det === 5 ? '<span class="status-done">✅ Completed! 5/5</span>' :
+      det > 0   ? '<span class="status-pending">⏳ ' + det + '/5 done</span>' :
+                  '<span style="color:var(--muted)">⏳ Not started</span>';
+
+    const srt = lessonState.sort.allCorrect;
+    document.getElementById('rev-sort').innerHTML =
+      srt ? '<span class="status-done">✅ All sorted correctly!</span>' :
+      lessonState.sort.checked ? '<span class="status-pending">⏳ Keep trying!</span>' :
+                                 '<span style="color:var(--muted)">⏳ Not started</span>';
+
+    const gramDone = lessonState.grammar.daysTapped.size >= 5;
+    document.getElementById('rev-grammar').innerHTML =
+      gramDone ? '<span class="status-done">✅ Grammar mastered!</span>' :
+                 '<span style="color:var(--muted)">⏳ Keep practising!</span>';
+
+    const pr = lessonState.writing.promises.length;
+    document.getElementById('rev-writing').innerHTML =
+      pr >= 4 ? '<span class="status-done">✅ ' + pr + ' promises written!</span>' :
+      pr > 0  ? '<span class="status-pending">⏳ ' + pr + ' of 4 done</span>' :
+                '<span style="color:var(--muted)">⏳ Not started</span>';
+  }
+
+  function initSelfCheck() {
+    document.querySelectorAll('.sc-item').forEach(item => {
+      const idx = +item.dataset.check;
+      item.addEventListener('click', () => {
+        lessonState.review.selfCheck[idx] = !lessonState.review.selfCheck[idx];
+        item.classList.toggle('checked', lessonState.review.selfCheck[idx]);
+        document.getElementById('scc-' + idx).textContent =
+          lessonState.review.selfCheck[idx] ? '✓' : '';
+        if (lessonState.review.selfCheck[idx]) {
+          showToast('✅ Great! Keep it up!');
+        }
+        if (lessonState.review.selfCheck.every(Boolean)) {
+          setTimeout(() => showToast('🏆 You checked everything! Amazing learner!', 3000), 400);
+        }
+      });
+    });
+  }
+
+  // ─── Boot ──────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigate(+btn.dataset.section));
+    });
+    document.querySelectorAll('[data-goto]').forEach(card => {
+      card.addEventListener('click', () => navigate(+card.dataset.goto));
+    });
+    document.getElementById('startLessonBtn').addEventListener('click', () => navigate(1));
+    document.getElementById('restartLesson').addEventListener('click', () => {
+      if (!confirm('Restart the whole lesson? All progress will be reset.')) return;
+      location.reload();
+    });
+
+    // Section 1
+    buildDetectiveCards();
+    document.getElementById('resetDetective').addEventListener('click', () => {
+      buildDetectiveCards();
+      showToast('🔄 Cards reset! Try again!');
+    });
+
+    // Section 2
+    buildSortActivity();
+    document.getElementById('checkSortBtn').addEventListener('click', checkSort);
+    document.getElementById('resetSort').addEventListener('click', () => {
+      buildSortActivity();
+      showToast('🔄 Sort reset!');
+    });
+
+    // Section 3
+    buildDaysGrid();
+    buildCapitalQuiz();
+    document.getElementById('resetGrammar').addEventListener('click', buildCapitalQuiz);
+
+    // Section 4
+    initWriting();
+    renderPromiseList();
+
+    // Section 5
+    initSelfCheck();
+  });
+
+})();
+</script>
+</body>
+</html>
